@@ -1,1101 +1,191 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ff7900">
-  <title>Orange RDC AI</title>
-
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded" rel="stylesheet">
-
-  <style>
-    :root {
-      --orange: #ff7900;
-      --orange-dark: #e96800;
-      --bg: #f5f6f8;
-      --panel: #fff;
-      --text: #202124;
-      --muted: #74777d;
-      --border: #e5e7eb;
-      --user: #fff0e3;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      font-family: Arial, Helvetica, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      height: 100dvh;
-      overflow: hidden;
-    }
-
-    button, textarea {
-      font: inherit;
-    }
-
-    button {
-      cursor: pointer;
-    }
-
-    button:disabled {
-      opacity: .5;
-      cursor: not-allowed;
-    }
-
-    .app {
-      display: flex;
-      width: 100%;
-      height: 100dvh;
-    }
-
-    .sidebar {
-      width: 255px;
-      background: #fff;
-      border-right: 1px solid var(--border);
-      padding: 18px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      flex-shrink: 0;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 18px;
-      padding: 6px 4px 18px;
-    }
-
-    .brand-icon, .welcome-logo {
-      background: var(--orange);
-      color: #fff;
-      display: grid;
-      place-items: center;
-    }
-
-    .brand-icon {
-      border-radius: 12px;
-      width: 38px;
-      height: 38px;
-      font-size: 24px;
-    }
-
-    .new-chat {
-      border: 1px solid var(--border);
-      background: #fff;
-      border-radius: 12px;
-      padding: 12px;
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      color: var(--text);
-      text-align: left;
-    }
-
-    .new-chat:hover {
-      background: #f8f8f8;
-    }
-
-    .side-note {
-      margin-top: auto;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.5;
-      padding: 8px;
-    }
-
-    .main {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-    }
-
-    .topbar {
-      height: 62px;
-      background: rgba(255,255,255,.95);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 22px;
-      flex-shrink: 0;
-    }
-
-    .topbar-title {
-      font-weight: 700;
-      font-size: 16px;
-    }
-
-    .status {
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    .messages {
-      flex: 1;
-      overflow-y: auto;
-      padding: 28px 18px 36px;
-    }
-
-    .welcome {
-      max-width: 760px;
-      margin: 10vh auto 0;
-      text-align: center;
-      padding: 10px;
-    }
-
-    .welcome-logo {
-      width: 64px;
-      height: 64px;
-      border-radius: 20px;
-      font-size: 34px;
-      margin: 0 auto 20px;
-    }
-
-    .welcome h1 {
-      margin: 0 0 10px;
-      font-size: clamp(25px, 4vw, 34px);
-    }
-
-    .welcome p {
-      color: var(--muted);
-      line-height: 1.6;
-      margin: 0;
-    }
-
-    .message-list {
-      max-width: 850px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 22px;
-    }
-
-    .message {
-      display: flex;
-      gap: 12px;
-      align-items: flex-start;
-    }
-
-    .message.user {
-      flex-direction: row-reverse;
-    }
-
-    .avatar {
-      width: 34px;
-      height: 34px;
-      border-radius: 11px;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      background: var(--orange);
-      color: #fff;
-      font-size: 18px;
-      font-weight: bold;
-    }
-
-    .message.user .avatar {
-      background: #30343b;
-    }
-
-    .bubble {
-      max-width: min(720px, 88%);
-      padding: 13px 16px;
-      border-radius: 16px;
-      line-height: 1.65;
-      overflow-wrap: anywhere;
-      white-space: pre-wrap;
-    }
-
-    .message.assistant .bubble {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-top-left-radius: 5px;
-    }
-
-    .message.user .bubble {
-      background: var(--user);
-      border-top-right-radius: 5px;
-    }
-
-    .message-image {
-      display: block;
-      max-width: 260px;
-      max-height: 260px;
-      object-fit: contain;
-      border-radius: 12px;
-      margin-bottom: 9px;
-    }
-
-    .message-actions {
-      display: flex;
-      gap: 7px;
-      margin-top: 9px;
-    }
-
-    .small-action {
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      padding: 5px 7px;
-      border-radius: 7px;
-      font-size: 12px;
-    }
-
-    .small-action:hover {
-      background: #f0f1f3;
-      color: var(--text);
-    }
-
-    .composer-wrap {
-      background: linear-gradient(transparent, var(--bg) 18%);
-      padding: 14px 18px 18px;
-      flex-shrink: 0;
-    }
-
-    .composer {
-      max-width: 850px;
-      margin: 0 auto;
-      background: #fff;
-      border: 1px solid #dedfe3;
-      border-radius: 20px;
-      box-shadow: 0 5px 24px rgba(0,0,0,.05);
-      padding: 12px;
-    }
-
-    .preview-area {
-      display: none;
-      padding: 3px 4px 10px;
-    }
-
-    .preview-line {
-      display: flex;
-      align-items: flex-start;
-      gap: 9px;
-    }
-
-    .preview-area img {
-      max-width: 120px;
-      max-height: 100px;
-      border-radius: 10px;
-      display: block;
-    }
-
-    .remove-image {
-      border: 0;
-      background: #eee;
-      border-radius: 50%;
-      width: 26px;
-      height: 26px;
-    }
-
-    textarea {
-      display: block;
-      width: 100%;
-      border: 0;
-      outline: 0;
-      resize: none;
-      min-height: 48px;
-      max-height: 180px;
-      padding: 8px 6px;
-      color: var(--text);
-      background: transparent;
-      line-height: 1.5;
-    }
-
-    textarea::placeholder {
-      color: #92959b;
-    }
-
-    .composer-tools {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-top: 6px;
-    }
-
-    .tool-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .tool-btn {
-      width: 38px;
-      height: 38px;
-      border: 0;
-      border-radius: 11px;
-      background: transparent;
-      color: #555a62;
-      display: grid;
-      place-items: center;
-      font-size: 22px;
-    }
-
-    .tool-btn:hover {
-      background: #f0f1f3;
-    }
-
-    .tool-btn.active {
-      background: #fff0e3;
-      color: var(--orange-dark);
-    }
-
-    .send-btn {
-      width: 42px;
-      height: 42px;
-      border: 0;
-      border-radius: 13px;
-      background: var(--orange);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-size: 23px;
-    }
-
-    .send-btn:hover {
-      background: var(--orange-dark);
-    }
-
-    .hint {
-      max-width: 850px;
-      margin: 9px auto 0;
-      color: var(--muted);
-      text-align: center;
-      font-size: 11px;
-    }
-
-    .typing {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    .dot {
-      width: 6px;
-      height: 6px;
-      background: var(--orange);
-      border-radius: 50%;
-      animation: pulse 1s infinite ease-in-out;
-    }
-
-    .dot:nth-child(2) {
-      animation-delay: .15s;
-    }
-
-    .dot:nth-child(3) {
-      animation-delay: .3s;
-    }
-
-    @keyframes pulse {
-      0%, 80%, 100% {
-        opacity: .25;
-        transform: translateY(0);
-      }
-      40% {
-        opacity: 1;
-        transform: translateY(-4px);
-      }
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 22px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #25282e;
-      color: white;
-      padding: 11px 16px;
-      border-radius: 12px;
-      font-size: 13px;
-      z-index: 10;
-      display: none;
-      max-width: 90%;
-      text-align: center;
-    }
-
-    #imageInput {
-      display: none;
-    }
-
-    @media (max-width: 700px) {
-      .sidebar {
-        display: none;
-      }
-
-      .topbar {
-        height: 56px;
-        padding: 0 15px;
-      }
-
-      .messages {
-        padding: 18px 12px 25px;
-      }
-
-      .composer-wrap {
-        padding: 8px 10px 12px;
-      }
-
-      .bubble {
-        max-width: 92%;
-      }
-
-      .welcome {
-        margin-top: 8vh;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orange RDC AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f5f6f8;color:#202124;height:100vh}
+.app{display:flex;height:100vh}
+.sidebar{width:250px;background:white;border-right:1px solid #e5e7eb;padding:18px;display:flex;flex-direction:column;gap:15px}
+.brand{font-size:19px;font-weight:bold;padding:10px 0}
+.brand-icon,.welcome-logo{background:#ff7900;color:white;border-radius:13px;padding:10px;display:inline-grid;place-items:center}
+.new-chat{padding:13px;border:1px solid #ddd;background:white;border-radius:12px;text-align:left;cursor:pointer}
+.side-note{margin-top:auto;color:#777;font-size:12px;line-height:1.6}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{height:60px;background:white;border-bottom:1px solid #eee;display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+.status{font-size:12px;color:#777}
+.messages{flex:1;overflow-y:auto;padding:25px 15px}
+.welcome{text-align:center;margin:10vh auto 30px;max-width:650px}
+.welcome-logo{font-size:30px;width:65px;height:65px;display:grid;margin:auto auto 20px}
+.welcome h1{font-size:30px}
+.welcome p{color:#777;line-height:1.6}
+.message-list{max-width:850px;margin:auto;display:flex;flex-direction:column;gap:20px}
+.message{display:flex;gap:10px;align-items:flex-start}
+.message.user{flex-direction:row-reverse}
+.avatar{background:#ff7900;color:white;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex-shrink:0}
+.message.user .avatar{background:#30343b}
+.bubble{padding:13px 16px;border-radius:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;max-width:min(720px,90%)}
+.assistant .bubble{background:white;border:1px solid #eee;border-top-left-radius:4px}
+.user .bubble{background:#fff0e3;border-top-right-radius:4px}
+.message-image{max-width:250px;max-height:250px;display:block;border-radius:10px;margin-bottom:8px}
+.message-actions{display:flex;gap:8px;margin-top:10px}
+.small-action{border:0;background:transparent;color:#777;cursor:pointer}
+.composer-wrap{padding:12px 15px 18px;background:#f5f6f8}
+.composer{max-width:850px;margin:auto;background:white;border:1px solid #ddd;border-radius:20px;padding:12px}
+textarea{width:100%;border:0;outline:0;resize:none;min-height:48px;max-height:150px;font:inherit;padding:8px}
+.composer-tools{display:flex;justify-content:space-between;align-items:center}
+.tool-group{display:flex;gap:5px}
+.tool-btn,.send-btn{border:0;border-radius:11px;width:40px;height:40px;background:transparent;cursor:pointer;color:#555}
+.tool-btn:hover{background:#f0f0f0}
+.tool-btn.active{background:#fff0e3;color:#e96800}
+.send-btn{background:#ff7900;color:white;font-size:20px}
+.preview-area{display:none;padding:8px}
+.preview-area img{max-width:110px;max-height:90px;border-radius:10px}
+.hint{text-align:center;color:#888;font-size:11px;margin-top:10px}
+.toast{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#222;color:white;padding:12px;border-radius:10px;z-index:10}
+#imageInput{display:none}
+@media(max-width:700px){.sidebar{display:none}.topbar{height:55px}.welcome{margin-top:8vh}.messages{padding:15px 10px}.composer-wrap{padding:8px}}
+</style>
 </head>
-
 <body>
-  <div class="app">
-
-    <aside class="sidebar">
-      <div class="brand">
-        <div class="brand-icon">✦</div>
-        <span>Orange RDC AI</span>
-      </div>
-
-      <button class="new-chat" id="newChatBtn">
-        <span class="material-symbols-rounded">add</span>
-        Nouvelle conversation
-      </button>
-
-      <div class="side-note">
-        Assistant intelligent Orange RDC<br>
-        Posez vos questions ou envoyez une image à analyser.
-      </div>
-    </aside>
-
-    <main class="main">
-
-      <header class="topbar">
-        <div class="topbar-title">Orange RDC AI</div>
-        <div class="status" id="status">Prêt</div>
-      </header>
-
-      <section class="messages" id="messages">
-
-        <div class="welcome" id="welcome">
-          <div class="welcome-logo">✦</div>
-          <h1>Comment puis-je vous aider ?</h1>
-          <p>
-            Posez une question, demandez une explication
-            ou envoyez une image à analyser.
-          </p>
-        </div>
-
-        <div class="message-list" id="messageList"></div>
-      </section>
-
-      <div class="composer-wrap">
-
-        <div class="composer">
-
-          <div class="preview-area" id="previewArea">
-            <div class="preview-line">
-              <img id="imagePreview" alt="Aperçu de l’image">
-              <button class="remove-image" id="removeImageBtn"
-                title="Retirer l’image">×</button>
-            </div>
-          </div>
-
-          <textarea id="question" rows="1"
-            placeholder="Écrivez votre message..."></textarea>
-
-          <div class="composer-tools">
-
-            <div class="tool-group">
-
-              <button class="tool-btn" id="attachBtn"
-                title="Ajouter une image">
-                <span class="material-symbols-rounded">
-                  add_photo_alternate
-                </span>
-              </button>
-
-              <input id="imageInput" type="file" accept="image/*">
-
-              <button class="tool-btn" id="voiceBtn"
-                title="Saisie vocale">
-                <span class="material-symbols-rounded">mic</span>
-              </button>
-
-              <button class="tool-btn" id="googleBtn"
-                title="Rechercher sur Google">
-                <span class="material-symbols-rounded">
-                  travel_explore
-                </span>
-              </button>
-
-            </div>
-
-            <button class="send-btn" id="sendBtn" title="Envoyer">
-              <span class="material-symbols-rounded">arrow_upward</span>
-            </button>
-
-          </div>
-        </div>
-
-        <div class="hint">
-          Vérifiez les informations importantes avant de les utiliser.
-        </div>
-      </div>
-    </main>
-  </div>
-
-  <div class="toast" id="toast"></div>
-
-  <script>
-    // ==================================================
-    // CONFIGURATION
-    // ==================================================
-
-    const WORKER_URL =
-      'https://orange-rdc-ai.aimablebusiness364.workers.dev/';
-
-
-    // ==================================================
-    // ELEMENTS
-    // ==================================================
-
-    const questionInput = document.getElementById('question');
-    const sendBtn = document.getElementById('sendBtn');
-    const messageList = document.getElementById('messageList');
-    const messages = document.getElementById('messages');
-    const welcome = document.getElementById('welcome');
-    const statusEl = document.getElementById('status');
-    const imageInput = document.getElementById('imageInput');
-    const previewArea = document.getElementById('previewArea');
-    const imagePreview = document.getElementById('imagePreview');
-    const toast = document.getElementById('toast');
-
-
-    // ==================================================
-    // VARIABLES
-    // ==================================================
-
-    let selectedImage = null;
-    let selectedMimeType = '';
-    let selectedImageUrl = '';
-
-    let busy = false;
-    let recognition = null;
-
-
-    // ==================================================
-    // AFFICHAGE
-    // ==================================================
-
-    function showToast(message) {
-      toast.textContent = message;
-      toast.style.display = 'block';
-
-      clearTimeout(showToast.timer);
-
-      showToast.timer = setTimeout(() => {
-        toast.style.display = 'none';
-      }, 4000);
-    }
-
-    function setStatus(message) {
-      statusEl.textContent = message;
-    }
-
-    function scrollToBottom() {
-      messages.scrollTop = messages.scrollHeight;
-    }
-
-
-    // ==================================================
-    // AJOUTER UN MESSAGE
-    // ==================================================
-
-    function addMessage(role, text, imageUrl) {
-
-      welcome.style.display = 'none';
-
-      const row = document.createElement('div');
-      row.className = 'message ' + role;
-
-      const avatar = document.createElement('div');
-      avatar.className = 'avatar';
-      avatar.textContent = role === 'user' ? 'U' : '✦';
-
-      const bubble = document.createElement('div');
-      bubble.className = 'bubble';
-
-      if (imageUrl) {
-        const img = document.createElement('img');
-
-        img.className = 'message-image';
-        img.src = imageUrl;
-        img.alt = 'Image envoyée';
-
-        bubble.appendChild(img);
-      }
-
-      const textNode = document.createElement('div');
-      textNode.textContent = text;
-
-      bubble.appendChild(textNode);
-
-      row.appendChild(avatar);
-      row.appendChild(bubble);
-
-      messageList.appendChild(row);
-
-      // Actions disponibles sur les réponses de l'IA
-      if (role === 'assistant') {
-
-        const actions = document.createElement('div');
-        actions.className = 'message-actions';
-
-        const copyBtn = document.createElement('button');
-        copyBtn.className = 'small-action';
-        copyBtn.textContent = 'Copier';
-
-        copyBtn.onclick = async () => {
-          try {
-            await navigator.clipboard.writeText(text);
-            showToast('Réponse copiée.');
-          } catch (error) {
-            showToast('Impossible de copier cette réponse.');
-          }
-        };
-
-        const listenBtn = document.createElement('button');
-        listenBtn.className = 'small-action';
-        listenBtn.textContent = 'Écouter';
-
-        listenBtn.onclick = () => speakText(text);
-
-        actions.appendChild(copyBtn);
-        actions.appendChild(listenBtn);
-
-        bubble.appendChild(actions);
-      }
-
-      scrollToBottom();
-
-      return row;
-    }
-
-
-    // ==================================================
-    // ANIMATION DE CHARGEMENT
-    // ==================================================
-
-    function addTyping() {
-
-      welcome.style.display = 'none';
-
-      const row = document.createElement('div');
-      row.className = 'message assistant';
-      row.id = 'typingMessage';
-
-      const avatar = document.createElement('div');
-      avatar.className = 'avatar';
-      avatar.textContent = '✦';
-
-      const bubble = document.createElement('div');
-      bubble.className = 'bubble';
-
-      const typing = document.createElement('div');
-      typing.className = 'typing';
-
-      typing.innerHTML =
-        'Réponse en cours <span class="dot"></span>' +
-        '<span class="dot"></span><span class="dot"></span>';
-
-      bubble.appendChild(typing);
-      row.appendChild(avatar);
-      row.appendChild(bubble);
-
-      messageList.appendChild(row);
-
-      scrollToBottom();
-    }
-
-    function removeTyping() {
-      const el = document.getElementById('typingMessage');
-      if (el) el.remove();
-    }
-
-
-    // ==================================================
-    // ETAT DE L'APPLICATION
-    // ==================================================
-
-    function setBusy(value) {
-
-      busy = value;
-      sendBtn.disabled = value;
-
-      sendBtn.innerHTML = value
-        ? '<span class="material-symbols-rounded">hourglass_top</span>'
-        : '<span class="material-symbols-rounded">arrow_upward</span>';
-
-      setStatus(value ? 'Réponse en cours...' : 'Prêt');
-    }
-
-
-    // ==================================================
-    // ENVOYER UN MESSAGE AU WORKER
-    // ==================================================
-
-    async function sendMessage() {
-
-      if (busy) return;
-
-      const question = questionInput.value.trim();
-
-      if (!question && !selectedImage) {
-        showToast('Écrivez une question ou ajoutez une image.');
-        return;
-      }
-
-      const imageForMessage = selectedImageUrl;
-      const imageBase64 = selectedImage;
-      const mimeType = selectedMimeType;
-
-      // Afficher le message utilisateur
-      addMessage(
-        'user',
-        question || 'Veuillez analyser cette image.',
-        imageForMessage
-      );
-
-      // Vider le champ de saisie
-      questionInput.value = '';
-      questionInput.style.height = 'auto';
-
-      clearSelectedImage();
-
-      setBusy(true);
-      addTyping();
-
-      try {
-
-        // Envoyer le message à Cloudflare Worker
-        const response = await fetch(WORKER_URL, {
-          method: 'POST',
-
-          headers: {
-            'Content-Type': 'application/json'
-          },
-
-          body: JSON.stringify({
-            question: question,
-            imageBase64: imageBase64 || '',
-            mimeType: mimeType || ''
-          })
-        });
-
-        // Lire la réponse du Worker
-        const responseText = await response.text();
-
-        let result;
-
-        try {
-          result = JSON.parse(responseText);
-        } catch (error) {
-          throw new Error(
-            'Le serveur a renvoyé une réponse invalide. Vérifiez le Worker.'
-          );
-        }
-
-        // Vérifier les erreurs HTTP
-        if (!response.ok) {
-          throw new Error(
-            result.error || 'Erreur HTTP ' + response.status
-          );
-        }
-
-        // Vérifier les erreurs de l'API
-        if (result.error) {
-          throw new Error(result.error);
-        }
-
-        // Vérifier la réponse de Gemini
-        if (!result.answer) {
-          throw new Error(
-            'Aucune réponse reçue de Gemini AI.'
-          );
-        }
-
-        // Afficher la réponse
-        removeTyping();
-        setBusy(false);
-
-        addMessage('assistant', result.answer);
-
-      } catch (error) {
-
-        removeTyping();
-        setBusy(false);
-
-        addMessage(
-          'assistant',
-          'Erreur de connexion : ' +
-          (error.message || 'Veuillez réessayer.')
-        );
-      }
-    }
-
-
-    // ==================================================
-    // GESTION DES IMAGES
-    // ==================================================
-
-    function clearSelectedImage() {
-
-      selectedImage = null;
-      selectedMimeType = '';
-      selectedImageUrl = '';
-
-      imageInput.value = '';
-
-      imagePreview.removeAttribute('src');
-      previewArea.style.display = 'none';
-    }
-
-    document.getElementById('attachBtn').addEventListener('click', () => {
-      imageInput.click();
-    });
-
-    imageInput.addEventListener('change', function() {
-
-      const file = this.files && this.files[0];
-
-      if (!file) return;
-
-      if (!file.type.startsWith('image/')) {
-        showToast('Veuillez choisir un fichier image.');
-        return;
-      }
-
-      // Limite de taille pour éviter les requêtes trop lourdes
-      if (file.size > 4 * 1024 * 1024) {
-        showToast('Image trop volumineuse. Choisissez une image de moins de 4 Mo.');
-        imageInput.value = '';
-        return;
-      }
-
-      const reader = new FileReader();
-
-      reader.onload = function(event) {
-
-        const dataUrl = event.target.result;
-
-        selectedImageUrl = dataUrl;
-        selectedMimeType = file.type || 'image/jpeg';
-
-        selectedImage = String(dataUrl).split(',')[1] || '';
-
-        imagePreview.src = dataUrl;
-        previewArea.style.display = 'block';
-      };
-
-      reader.onerror = () => {
-        showToast('Impossible de lire cette image.');
-      };
-
-      reader.readAsDataURL(file);
-    });
-
-    document.getElementById('removeImageBtn')
-      .addEventListener('click', clearSelectedImage);
-
-
-    // ==================================================
-    // BOUTON ENVOYER
-    // ==================================================
-
-    sendBtn.addEventListener('click', sendMessage);
-
-    questionInput.addEventListener('keydown', function(event) {
-
-      if (event.key === 'Enter' && !event.shiftKey) {
-        event.preventDefault();
-        sendMessage();
-      }
-    });
-
-    questionInput.addEventListener('input', function() {
-
-      this.style.height = 'auto';
-
-      this.style.height =
-        Math.min(this.scrollHeight, 180) + 'px';
-    });
-
-
-    // ==================================================
-    // NOUVELLE CONVERSATION
-    // ==================================================
-
-    document.getElementById('newChatBtn')
-      .addEventListener('click', function() {
-
-        if (busy) {
-          showToast('Veuillez attendre la fin de la réponse.');
-          return;
-        }
-
-        messageList.innerHTML = '';
-
-        welcome.style.display = 'block';
-
-        questionInput.value = '';
-        questionInput.style.height = 'auto';
-
-        clearSelectedImage();
-
-        setStatus('Prêt');
-      });
-
-
-    // ==================================================
-    // RECHERCHE GOOGLE
-    // ==================================================
-
-    document.getElementById('googleBtn')
-      .addEventListener('click', function() {
-
-        const query = questionInput.value.trim();
-
-        if (!query) {
-          showToast('Écrivez d’abord ce que vous souhaitez rechercher.');
-          return;
-        }
-
-        window.open(
-          'https://www.google.com/search?q=' +
-          encodeURIComponent(query),
-          '_blank'
-        );
-      });
-
-
-    // ==================================================
-    // LECTURE VOCALE
-    // ==================================================
-
-    function speakText(text) {
-
-      if (!('speechSynthesis' in window)) {
-        showToast('La lecture vocale n’est pas disponible.');
-        return;
-      }
-
-      window.speechSynthesis.cancel();
-
-      const utterance = new SpeechSynthesisUtterance(text);
-
-      utterance.lang = 'fr-FR';
-
-      window.speechSynthesis.speak(utterance);
-    }
-
-
-    // ==================================================
-    // SAISIE VOCALE
-    // ==================================================
-
-    document.getElementById('voiceBtn')
-      .addEventListener('click', function() {
-
-        const SpeechRecognition =
-          window.SpeechRecognition ||
-          window.webkitSpeechRecognition;
-
-        if (!SpeechRecognition) {
-          showToast(
-            'La saisie vocale n’est pas prise en charge par ce navigateur.'
-          );
-          return;
-        }
-
-        if (recognition) {
-          recognition.stop();
-          recognition = null;
-
-          this.classList.remove('active');
-
-          setStatus('Prêt');
-          return;
-        }
-
-        recognition = new SpeechRecognition();
-
-        recognition.lang = 'fr-FR';
-        recognition.interimResults = false;
-        recognition.continuous = false;
-
-        const voiceButton = this;
-
-        voiceButton.classList.add('active');
-
-        setStatus('Écoute en cours...');
-
-        recognition.onresult = function(event) {
-
-          const transcript =
-            event.results[0][0].transcript;
-
-          questionInput.value =
-            (questionInput.value + ' ' + transcript).trim();
-
-          questionInput.dispatchEvent(new Event('input'));
-        };
-
-        recognition.onerror = function(event) {
-
-          if (
-            event.error === 'not-allowed' ||
-            event.error === 'service-not-allowed'
-          ) {
-            showToast('Le microphone n’est pas autorisé.');
-          } else {
-            showToast('La saisie vocale n’a pas pu démarrer.');
-          }
-        };
-
-        recognition.onend = function() {
-
-          voiceButton.classList.remove('active');
-
-          setStatus('Prêt');
-
-          recognition = null;
-        };
-
-        try {
-          recognition.start();
-        } catch (error) {
-
-          voiceButton.classList.remove('active');
-
-          setStatus('Prêt');
-
-          recognition = null;
-
-          showToast('Impossible de démarrer la saisie vocale.');
-        }
-      });
-
-  </script>
+<div class="app">
+<aside class="sidebar">
+<div class="brand"><span class="brand-icon">✦</span> Orange RDC AI</div>
+<button class="new-chat" id="newChatBtn">＋ Nouvelle conversation</button>
+<div class="side-note">Assistant intelligent Orange RDC<br>Posez vos questions ou envoyez une image à analyser.</div>
+</aside>
+<main class="main">
+<header class="topbar"><b>Orange RDC AI</b><span class="status" id="status">Prêt</span></header>
+<section class="messages" id="messages">
+<div class="welcome" id="welcome">
+<div class="welcome-logo">✦</div>
+<h1>Comment puis-je vous aider ?</h1>
+<p>Posez une question ou envoyez une image à analyser.</p>
+</div>
+<div class="message-list" id="messageList"></div>
+</section>
+<div class="composer-wrap">
+<div class="composer">
+<div class="preview-area" id="previewArea"><img id="imagePreview" alt="Aperçu"><button id="removeImageBtn">×</button></div>
+<textarea id="question" placeholder="Écrivez votre message..." rows="1"></textarea>
+<div class="composer-tools">
+<div class="tool-group">
+<button class="tool-btn" id="attachBtn" title="Ajouter une image"><span class="material-symbols-rounded">add_photo_alternate</span></button>
+<input id="imageInput" type="file" accept="image/*">
+<button class="tool-btn" id="voiceBtn" title="Saisie vocale"><span class="material-symbols-rounded">mic</span></button>
+<button class="tool-btn" id="googleBtn" title="Google"><span class="material-symbols-rounded">travel_explore</span></button>
+</div>
+<button class="send-btn" id="sendBtn"><span class="material-symbols-rounded">arrow_upward</span></button>
+</div>
+</div>
+<div class="hint">Vérifiez les informations importantes avant de les utiliser.</div>
+</div>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const WORKER_URL="https://orange-rdc-ai.aimablebusiness364.workers.dev/";
+const $=id=>document.getElementById(id);
+let selectedImage="",selectedMimeType="",selectedImageUrl="",busy=false,recognition=null;
+
+function toast(t){$("toast").textContent=t;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",3000)}
+function status(t){$("status").textContent=t}
+function scrollBottom(){$("messages").scrollTop=$("messages").scrollHeight}
+
+function addMessage(role,text,imageUrl=""){
+$("welcome").style.display="none";
+const row=document.createElement("div");row.className="message "+role;
+const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent=role==="user"?"U":"✦";
+const bubble=document.createElement("div");bubble.className="bubble";
+if(imageUrl){const img=document.createElement("img");img.src=imageUrl;img.className="message-image";bubble.appendChild(img)}
+const content=document.createElement("div");content.textContent=text;bubble.appendChild(content);
+row.append(avatar,bubble);$("messageList").appendChild(row);
+if(role==="assistant"){
+const actions=document.createElement("div");actions.className="message-actions";
+const copy=document.createElement("button");copy.className="small-action";copy.textContent="Copier";
+copy.onclick=()=>navigator.clipboard.writeText(text).then(()=>toast("Copié."));
+const listen=document.createElement("button");listen.className="small-action";listen.textContent="Écouter";
+listen.onclick=()=>speakText(text);
+actions.append(copy,listen);bubble.appendChild(actions);
+}
+scrollBottom();
+}
+
+function clearImage(){
+selectedImage="";selectedMimeType="";selectedImageUrl="";
+$("imageInput").value="";$("imagePreview").removeAttribute("src");$("previewArea").style.display="none";
+}
+
+$("attachBtn").onclick=()=>$("imageInput").click();
+$("imageInput").onchange=function(){
+const file=this.files[0];if(!file)return;
+if(!file.type.startsWith("image/"))return toast("Fichier image invalide.");
+if(file.size>5*1024*1024)return toast("Image trop grande. Maximum 5 MB.");
+const reader=new FileReader();
+reader.onload=e=>{
+selectedImageUrl=e.target.result;selectedImage=selectedImageUrl.split(",")[1];selectedMimeType=file.type;
+$("imagePreview").src=selectedImageUrl;$("previewArea").style.display="block";
+};
+reader.readAsDataURL(file);
+};
+$("removeImageBtn").onclick=clearImage;
+
+async function sendMessage(){
+if(busy)return;
+const question=$("question").value.trim();
+if(!question&&!selectedImage)return toast("Écrivez une question ou ajoutez une image.");
+const img=selectedImageUrl,imageBase64=selectedImage,mimeType=selectedMimeType;
+addMessage("user",question||"Analyse cette image.",img);
+$("question").value="";$("question").style.height="auto";clearImage();
+busy=true;$("sendBtn").disabled=true;status("Réponse en cours...");
+const typing=document.createElement("div");typing.id="typingMessage";typing.className="message assistant";
+typing.innerHTML='<div class="avatar">✦</div><div class="bubble">Réponse en cours...</div>';
+$("messageList").appendChild(typing);scrollBottom();
+try{
+const response=await fetch(WORKER_URL,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({question,imageBase64,mimeType})
+});
+const data=await response.json();
+if(!response.ok||data.error)throw new Error(data.error||"Erreur serveur.");
+typing.remove();addMessage("assistant",data.answer||"Aucune réponse reçue.");
+}catch(error){
+typing.remove();addMessage("assistant","Erreur : "+error.message);
+}finally{
+busy=false;$("sendBtn").disabled=false;status("Prêt");
+}
+}
+
+$("sendBtn").onclick=sendMessage;
+$("question").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage()}};
+$("question").oninput=function(){this.style.height="auto";this.style.height=Math.min(this.scrollHeight,150)+"px"};
+$("newChatBtn").onclick=()=>{
+if(busy)return toast("Attendez la fin de la réponse.");
+$("messageList").innerHTML="";$("welcome").style.display="block";$("question").value="";clearImage();status("Prêt");
+};
+$("googleBtn").onclick=()=>{
+const q=$("question").value.trim();if(!q)return toast("Écrivez votre recherche.");
+window.open("https://www.google.com/search?q="+encodeURIComponent(q),"_blank");
+};
+function speakText(text){
+if(!("speechSynthesis" in window))return toast("Lecture vocale indisponible.");
+speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="fr-FR";speechSynthesis.speak(u);
+}
+$("voiceBtn").onclick=function(){
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR)return toast("Saisie vocale non prise en charge.");
+if(recognition){recognition.stop();recognition=null;this.classList.remove("active");return}
+recognition=new SR();recognition.lang="fr-FR";this.classList.add("active");status("Écoute...");
+recognition.onresult=e=>{$("question").value=($("question").value+" "+e.results[0][0].transcript).trim();$("question").dispatchEvent(new Event("input"))};
+recognition.onerror=e=>toast("Erreur microphone : "+e.error);
+recognition.onend=()=>{recognition=null;$("voiceBtn").classList.remove("active");status("Prêt")};
+recognition.start();
+};
+</script>
 </body>
 </html>
