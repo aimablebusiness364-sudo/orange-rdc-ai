@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -5,10 +6,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Orange RDC AI</title>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded" rel="stylesheet">
-
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#f5f6f8;color:#202124;height:100vh}
+body{margin:0;font-family:Arial;background:#f5f6f8;color:#202124;height:100vh;overflow:hidden}
 .app{display:flex;height:100vh}
 .sidebar{width:250px;background:white;border-right:1px solid #e5e7eb;padding:18px;display:flex;flex-direction:column;gap:15px}
 .brand{font-size:19px;font-weight:bold;padding:10px 0}
@@ -43,199 +43,127 @@ textarea{width:100%;border:0;outline:0;resize:none;min-height:48px;max-height:15
 .tool-btn:hover{background:#f0f0f0}
 .tool-btn.active{background:#fff0e3;color:#e96800}
 .send-btn{background:#ff7900;color:white;font-size:20px}
-.send-btn:disabled{opacity:.5;cursor:not-allowed}
+.send-btn:disabled{opacity:.5}
 .preview-area{display:none;padding:8px}
 .preview-area img{max-width:110px;max-height:90px;border-radius:10px}
 .hint{text-align:center;color:#888;font-size:11px;margin-top:10px}
-.toast{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#222;color:white;padding:12px;border-radius:10px;z-index:10;max-width:90%;font-size:13px}
+.toast{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#222;color:white;padding:12px;border-radius:10px;z-index:10;max-width:90%}
 #imageInput{display:none}
-
-@media(max-width:700px){
-.sidebar{display:none}
-.topbar{height:55px}
-.welcome{margin-top:8vh}
-.messages{padding:15px 10px}
-.composer-wrap{padding:8px}
-}
+@media(max-width:700px){.sidebar{display:none}.topbar{height:55px}.welcome{margin-top:8vh}.messages{padding:15px 10px}.composer-wrap{padding:8px}}
 </style>
 </head>
-
 <body>
 <div class="app">
-
 <aside class="sidebar">
 <div class="brand"><span class="brand-icon">✦</span> Orange RDC AI</div>
 <button class="new-chat" id="newChatBtn">＋ Nouvelle conversation</button>
-<div class="side-note">
-Assistant intelligent Orange RDC<br>
-Posez vos questions ou envoyez une image à analyser.
-</div>
+<div class="side-note">Assistant intelligent Orange RDC<br>Posez vos questions ou envoyez une image à analyser.</div>
 </aside>
 
 <main class="main">
-
-<header class="topbar">
-<b>Orange RDC AI</b>
-<span class="status" id="status">Prêt</span>
-</header>
-
+<header class="topbar"><b>Orange RDC AI</b><span class="status" id="status">Prêt</span></header>
 <section class="messages" id="messages">
-
 <div class="welcome" id="welcome">
 <div class="welcome-logo">✦</div>
 <h1>Comment puis-je vous aider ?</h1>
 <p>Posez une question ou envoyez une image à analyser.</p>
 </div>
-
 <div class="message-list" id="messageList"></div>
-
 </section>
 
 <div class="composer-wrap">
-
 <div class="composer">
-
 <div class="preview-area" id="previewArea">
 <img id="imagePreview" alt="Aperçu">
 <button id="removeImageBtn">×</button>
 </div>
-
-<textarea id="question"
-placeholder="Écrivez votre message..."
-rows="1"></textarea>
-
+<textarea id="question" placeholder="Écrivez votre message..." rows="1"></textarea>
 <div class="composer-tools">
-
 <div class="tool-group">
-
-<button class="tool-btn" id="attachBtn" title="Ajouter une image">
-<span class="material-symbols-rounded">add_photo_alternate</span>
-</button>
-
+<button class="tool-btn" id="attachBtn" title="Ajouter une image"><span class="material-symbols-rounded">add_photo_alternate</span></button>
 <input id="imageInput" type="file" accept="image/*">
-
-<button class="tool-btn" id="voiceBtn" title="Saisie vocale">
-<span class="material-symbols-rounded">mic</span>
-</button>
-
-<button class="tool-btn" id="googleBtn" title="Google">
-<span class="material-symbols-rounded">travel_explore</span>
-</button>
-
+<button class="tool-btn" id="voiceBtn" title="Saisie vocale"><span class="material-symbols-rounded">mic</span></button>
+<button class="tool-btn" id="googleBtn" title="Google"><span class="material-symbols-rounded">travel_explore</span></button>
 </div>
-
-<button class="send-btn" id="sendBtn">
-<span class="material-symbols-rounded">arrow_upward</span>
-</button>
-
+<button class="send-btn" id="sendBtn"><span class="material-symbols-rounded">arrow_upward</span></button>
 </div>
 </div>
-
-<div class="hint">
-Vérifiez les informations importantes avant de les utiliser.
-</div>
-
+<div class="hint">Vérifiez les informations importantes avant de les utiliser.</div>
 </div>
 </main>
 </div>
-
 <div class="toast" id="toast"></div>
 
 <script>
-
-/**************************************************
- ORANGE RDC AI
- CONFIGURATION
-**************************************************/
+"use strict";
 
 const WORKER_URL="https://orange-rdc-ai.aimablebusiness364.workers.dev/api";
+const $=id=>document.getElementById(id);
 
-const $ = id => document.getElementById(id);
-
-let selectedImage = "";
-let selectedMimeType = "";
-let selectedImageUrl = "";
-let busy = false;
-let recognition = null;
-
-
-/**************************************************
- UTILITIES
-**************************************************/
+let selectedImage="";
+let selectedMimeType="";
+let selectedImageUrl="";
+let busy=false;
+let recognition=null;
 
 function toast(message){
-$("toast").textContent = message;
-$("toast").style.display = "block";
-
+$("toast").textContent=message;
+$("toast").style.display="block";
 clearTimeout(window.toastTimer);
-
-window.toastTimer = setTimeout(()=>{
-$("toast").style.display = "none";
-},5000);
+window.toastTimer=setTimeout(()=>$("toast").style.display="none",4000);
 }
 
-function status(message){
-$("status").textContent = message;
-}
+function status(message){$("status").textContent=message}
 
 function scrollBottom(){
-$("messages").scrollTop = $("messages").scrollHeight;
+$("messages").scrollTop=$("messages").scrollHeight;
 }
 
-
-/**************************************************
- MESSAGE DISPLAY
-**************************************************/
-
 function addMessage(role,text,imageUrl=""){
+$("welcome").style.display="none";
 
-$("welcome").style.display = "none";
+const row=document.createElement("div");
+row.className="message "+role;
 
-const row = document.createElement("div");
-row.className = "message " + role;
+const avatar=document.createElement("div");
+avatar.className="avatar";
+avatar.textContent=role==="user"?"U":"✦";
 
-const avatar = document.createElement("div");
-avatar.className = "avatar";
-avatar.textContent = role === "user" ? "U" : "✦";
-
-const bubble = document.createElement("div");
-bubble.className = "bubble";
+const bubble=document.createElement("div");
+bubble.className="bubble";
 
 if(imageUrl){
-const img = document.createElement("img");
-img.src = imageUrl;
-img.className = "message-image";
+const img=document.createElement("img");
+img.src=imageUrl;
+img.className="message-image";
 bubble.appendChild(img);
 }
 
-const content = document.createElement("div");
-content.textContent = text;
-
+const content=document.createElement("div");
+content.textContent=text;
 bubble.appendChild(content);
-row.append(avatar,bubble);
 
+row.append(avatar,bubble);
 $("messageList").appendChild(row);
 
-if(role === "assistant"){
+if(role==="assistant"){
+const actions=document.createElement("div");
+actions.className="message-actions";
 
-const actions = document.createElement("div");
-actions.className = "message-actions";
-
-const copy = document.createElement("button");
-copy.className = "small-action";
-copy.textContent = "Copier";
-
-copy.onclick = ()=>{
-navigator.clipboard.writeText(text)
-.then(()=>toast("Copié."))
-.catch(()=>toast("Copie indisponible."));
+const copy=document.createElement("button");
+copy.className="small-action";
+copy.textContent="Copier";
+copy.onclick=async()=>{
+try{
+await navigator.clipboard.writeText(text);
+toast("Réponse copiée.");
+}catch(e){toast("Copie impossible.");}
 };
 
-const listen = document.createElement("button");
-listen.className = "small-action";
-listen.textContent = "Écouter";
-
-listen.onclick = ()=>speakText(text);
+const listen=document.createElement("button");
+listen.className="small-action";
+listen.textContent="Écouter";
+listen.onclick=()=>speakText(text);
 
 actions.append(copy,listen);
 bubble.appendChild(actions);
@@ -244,421 +172,208 @@ bubble.appendChild(actions);
 scrollBottom();
 }
 
-
-/**************************************************
- IMAGE UPLOAD
-**************************************************/
-
 function clearImage(){
-
-selectedImage = "";
-selectedMimeType = "";
-selectedImageUrl = "";
-
-$("imageInput").value = "";
+selectedImage="";
+selectedMimeType="";
+selectedImageUrl="";
+$("imageInput").value="";
 $("imagePreview").removeAttribute("src");
-$("previewArea").style.display = "none";
+$("previewArea").style.display="none";
 }
 
-$("attachBtn").onclick = ()=>{
-$("imageInput").click();
-};
+$("attachBtn").onclick=()=>$("imageInput").click();
 
-$("imageInput").onchange = function(){
-
-const file = this.files[0];
-
+$("imageInput").onchange=function(){
+const file=this.files[0];
 if(!file)return;
 
 if(!file.type.startsWith("image/")){
-return toast("Fichier image invalide.");
+toast("Fichier image invalide.");
+return;
 }
 
-if(file.size > 5*1024*1024){
-return toast("Image trop grande. Maximum 5 MB.");
+if(file.size>5*1024*1024){
+toast("Image trop grande. Maximum 5 MB.");
+this.value="";
+return;
 }
 
-const reader = new FileReader();
+const reader=new FileReader();
 
-reader.onload = e =>{
-
-selectedImageUrl = e.target.result;
-
-selectedImage = selectedImageUrl.split(",")[1];
-
-selectedMimeType = file.type;
-
-$("imagePreview").src = selectedImageUrl;
-
-$("previewArea").style.display = "block";
+reader.onload=e=>{
+selectedImageUrl=e.target.result;
+selectedImage=selectedImageUrl.split(",")[1];
+selectedMimeType=file.type||"image/jpeg";
+$("imagePreview").src=selectedImageUrl;
+$("previewArea").style.display="block";
 };
 
-reader.onerror = ()=>{
-toast("Impossible de lire cette image.");
-};
-
+reader.onerror=()=>toast("Impossible de lire cette image.");
 reader.readAsDataURL(file);
 };
 
-$("removeImageBtn").onclick = clearImage;
-
-
-/**************************************************
- SERVER RESPONSE PARSER
-**************************************************/
-
-async function readServerResponse(response){
-
-const responseText = await response.text();
-
-if(!responseText || !responseText.trim()){
-
-throw new Error(
-"Réponse vide du serveur. HTTP " +
-response.status +
-". Vérifiez le Worker et Google Apps Script."
-);
-
-}
-
-let data;
-
-try{
-
-data = JSON.parse(responseText);
-
-}catch(error){
-
-throw new Error(
-"Réponse non JSON. HTTP " +
-response.status +
-". Contenu reçu : " +
-responseText.substring(0,400)
-);
-
-}
-
-if(!response.ok){
-
-throw new Error(
-data.error || "Erreur HTTP " + response.status
-);
-
-}
-
-if(data.error){
-
-throw new Error(data.error);
-
-}
-
-if(!data.answer){
-
-throw new Error(
-"Aucune réponse Gemini reçue. Détails : " +
-JSON.stringify(data).substring(0,300)
-);
-
-}
-
-return data;
-}
-
-
-/**************************************************
- SEND MESSAGE
-**************************************************/
+$("removeImageBtn").onclick=clearImage;
 
 async function sendMessage(){
-
 if(busy)return;
 
-const question = $("question").value.trim();
+const question=$("question").value.trim();
 
-if(!question && !selectedImage){
-
-return toast(
-"Écrivez une question ou ajoutez une image."
-);
-
+if(!question&&!selectedImage){
+toast("Écrivez une question ou ajoutez une image.");
+return;
 }
 
-const img = selectedImageUrl;
-const imageBase64 = selectedImage;
-const mimeType = selectedMimeType;
+const img=selectedImageUrl;
+const imageBase64=selectedImage;
+const mimeType=selectedMimeType;
 
-addMessage(
-"user",
-question || "Analyse cette image.",
-img
-);
+addMessage("user",question||"Analyse cette image.",img);
 
-$("question").value = "";
-$("question").style.height = "auto";
-
+$("question").value="";
+$("question").style.height="auto";
 clearImage();
 
-busy = true;
-$("sendBtn").disabled = true;
-
+busy=true;
+$("sendBtn").disabled=true;
 status("Réponse en cours...");
 
-const typing = document.createElement("div");
-
-typing.id = "typingMessage";
-typing.className = "message assistant";
-
-typing.innerHTML =
-'<div class="avatar">✦</div>' +
-'<div class="bubble">Réponse en cours...</div>';
-
+const typing=document.createElement("div");
+typing.id="typingMessage";
+typing.className="message assistant";
+typing.innerHTML='<div class="avatar">✦</div><div class="bubble">Réponse en cours...</div>';
 $("messageList").appendChild(typing);
-
 scrollBottom();
 
 try{
 
-
-const response = await fetch(WORKER_URL, {
-  method: "POST",
-  headers: {
-    "Content-Type": "text/plain;charset=UTF-8"
-  },
-  body: JSON.stringify({
-    question: question,
-    imageBase64: imageBase64,
-    mimeType: mimeType
-  })
+const response=await fetch(WORKER_URL,{
+method:"POST",
+mode:"cors",
+headers:{
+"Content-Type":"text/plain;charset=UTF-8"
+},
+body:JSON.stringify({
+question:question,
+imageBase64:imageBase64,
+mimeType:mimeType
+})
 });
 
-const data = await response.json();
+const raw=await response.text();
 
-if (!response.ok || data.error) {
-  throw new Error(data.error || "Erreur serveur.");
+let data;
+try{
+data=JSON.parse(raw);
+}catch(e){
+throw new Error("Réponse serveur non JSON : "+raw.slice(0,180));
 }
 
-});
+if(!response.ok){
+throw new Error(data.error||"Erreur HTTP "+response.status);
+}
 
-const data = await readServerResponse(response);
+if(data.error){
+throw new Error(data.error);
+}
+
+if(!data.answer){
+throw new Error("Aucune réponse reçue. Vérifiez Google Apps Script.");
+}
 
 typing.remove();
-
 addMessage("assistant",data.answer);
 
 }catch(error){
-
 typing.remove();
-
-const errorMessage =
-error.message || "Erreur inconnue.";
-
-addMessage(
-"assistant",
-"Erreur : " + errorMessage
-);
-
-console.error(
-"ORANGE RDC AI ERROR:",
-error
-);
-
+console.error("Orange RDC AI:",error);
+addMessage("assistant","Erreur : "+error.message);
 }finally{
-
-busy = false;
-
-$("sendBtn").disabled = false;
-
+busy=false;
+$("sendBtn").disabled=false;
 status("Prêt");
-
+}
 }
 
-}
+$("sendBtn").onclick=sendMessage;
 
-
-/**************************************************
- BUTTON EVENTS
-**************************************************/
-
-$("sendBtn").onclick = sendMessage;
-
-$("question").onkeydown = e =>{
-
-if(e.key === "Enter" && !e.shiftKey){
-
+$("question").onkeydown=e=>{
+if(e.key==="Enter"&&!e.shiftKey){
 e.preventDefault();
-
 sendMessage();
-
 }
-
 };
 
-$("question").oninput = function(){
-
-this.style.height = "auto";
-
-this.style.height =
-Math.min(this.scrollHeight,150) + "px";
-
+$("question").oninput=function(){
+this.style.height="auto";
+this.style.height=Math.min(this.scrollHeight,150)+"px";
 };
 
-
-/**************************************************
- NEW CONVERSATION
-**************************************************/
-
-$("newChatBtn").onclick = ()=>{
-
-if(busy){
-
-return toast(
-"Attendez la fin de la réponse."
-);
-
-}
-
-$("messageList").innerHTML = "";
-
-$("welcome").style.display = "block";
-
-$("question").value = "";
-
+$("newChatBtn").onclick=()=>{
+if(busy)return toast("Attendez la fin de la réponse.");
+$("messageList").innerHTML="";
+$("welcome").style.display="block";
+$("question").value="";
 clearImage();
-
 status("Prêt");
-
 };
 
-
-/**************************************************
- GOOGLE SEARCH
-**************************************************/
-
-$("googleBtn").onclick = ()=>{
-
-const q = $("question").value.trim();
-
-if(!q){
-
-return toast("Écrivez votre recherche.");
-
-}
-
-window.open(
-"https://www.google.com/search?q=" +
-encodeURIComponent(q),
-"_blank"
-);
-
+$("googleBtn").onclick=()=>{
+const q=$("question").value.trim();
+if(!q)return toast("Écrivez votre recherche.");
+window.open("https://www.google.com/search?q="+encodeURIComponent(q),"_blank");
 };
-
-
-/**************************************************
- VOICE READER
-**************************************************/
 
 function speakText(text){
-
 if(!("speechSynthesis" in window)){
-
-return toast(
-"Lecture vocale indisponible."
-);
-
+toast("Lecture vocale indisponible.");
+return;
 }
-
 speechSynthesis.cancel();
-
-const u = new SpeechSynthesisUtterance(text);
-
-u.lang = "fr-FR";
-
+const u=new SpeechSynthesisUtterance(text);
+u.lang="fr-FR";
 speechSynthesis.speak(u);
-
 }
 
+$("voiceBtn").onclick=function(){
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 
-/**************************************************
- VOICE INPUT
-**************************************************/
-
-$("voiceBtn").onclick = function(){
-
-const SR =
-window.SpeechRecognition ||
-window.webkitSpeechRecognition;
-
-if(!SR){
-
-return toast(
-"Saisie vocale non prise en charge."
-);
-
-}
+if(!SR)return toast("Saisie vocale non prise en charge.");
 
 if(recognition){
-
 recognition.stop();
-
-recognition = null;
-
+recognition=null;
 this.classList.remove("active");
-
-status("Prêt");
-
 return;
-
 }
 
-recognition = new SR();
+recognition=new SR();
+recognition.lang="fr-FR";
+recognition.interimResults=false;
 
-recognition.lang = "fr-FR";
-
-this.classList.add("active");
-
+const button=this;
+button.classList.add("active");
 status("Écoute...");
 
-recognition.onresult = e =>{
-
-$("question").value =
-(
-$("question").value + " " +
-e.results[0][0].transcript
+recognition.onresult=e=>{
+$("question").value=(
+$("question").value+" "+e.results[0][0].transcript
 ).trim();
-
-$("question").dispatchEvent(
-new Event("input")
-);
-
+$("question").dispatchEvent(new Event("input"));
 };
 
-recognition.onerror = e =>{
-
-toast(
-"Erreur microphone : " + e.error
-);
-
+recognition.onerror=e=>{
+toast("Erreur microphone : "+e.error);
 };
 
-recognition.onend = ()=>{
-
-recognition = null;
-
-$("voiceBtn").classList.remove("active");
-
+recognition.onend=()=>{
+recognition=null;
+button.classList.remove("active");
 status("Prêt");
-
 };
 
 recognition.start();
-
 };
-
-
-/**************************************************
- END ORANGE RDC AI
-**************************************************/
-
 </script>
 </body>
 </html>
