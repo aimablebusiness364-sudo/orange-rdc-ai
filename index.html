@@ -418,21 +418,24 @@ scrollBottom();
 
 try{
 
-const response = await fetch(WORKER_URL,{
 
-method:"POST",
+const response = await fetch(WORKER_URL, {
+  method: "POST",
+  headers: {
+    "Content-Type": "text/plain;charset=UTF-8"
+  },
+  body: JSON.stringify({
+    question: question,
+    imageBase64: imageBase64,
+    mimeType: mimeType
+  })
+});
 
-headers:{
-"Content-Type":"application/json"
-},
+const data = await response.json();
 
-body:JSON.stringify({
-
-question:question,
-imageBase64:imageBase64,
-mimeType:mimeType
-
-})
+if (!response.ok || data.error) {
+  throw new Error(data.error || "Erreur serveur.");
+}
 
 });
 
